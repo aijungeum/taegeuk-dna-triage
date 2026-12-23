@@ -6,10 +6,10 @@
 
 정답 기준: ClinVar 병원성 좌표(±10kb 근접) · gnomAD v4.1 genomes
 
-• 저자: KYG (aijungeum@gmail.com)
-• 소속: AiJungEum Research (https://aijungeum.com)
-• 저장소: https://github.com/aijungeum/taegeuk-dna-triage
-• 작성일: 2026년 12월 23일
+• 저자: KYG (aijungeum@gmail.com)  
+• 소속: AiJungEum Research (https://aijungeum.com)  
+• 저장소: https://github.com/aijungeum/taegeuk-dna-triage  
+• 작성일: 2026년 12월 23일  
 
 ---
 
