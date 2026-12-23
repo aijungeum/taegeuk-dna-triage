@@ -12,7 +12,7 @@
 * **Author:** KYG (https://aijungeum.com) <aijungeum@gmail.com> 
 * **Date:** 2026.12.23
 * **License:** MIT
-* **Papers:** [한국어 논문](./paper/PAPER_DNA_SCREENING.md) | [English Paper](./paper/)
+* **Papers:** [한국어 논문](./paper/PAPER_DNA_SCREENING.md) | [English Paper](./paper/PAPER_DNA_SCREENING_EN.md)
 
 ---
 
