@@ -1,0 +1,26 @@
+[package]
+name = "taegeuk-bio-core"
+version = "0.1.0"
+edition = "2024"
+authors = ["KYG <aijungeum.com> <aijungeum@gmail.com>"]
+license = "MIT"
+repository = "https://github.com/aijungeum/taegeuk-dna-triage"
+description = "Taegeuk ternary DNA screening engine core — 72-slot 3-channel i8 encoding with 4d flag correction for deterministic whole-genome variant triage" 
+
+[lib]
+name = "taegeuk_bio_core"
+crate-type = ["rlib"]
+
+[dependencies]
+ndarray = "0.16"
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rayon = "1.12.0"
+wide = "1.7.1"
+wgpu = "31.0.1"
+bytemuck = { version = "1.25.2", features = ["derive"] }
+pollster = "0.3"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+metal = "0.33.0"

@@ -1,0 +1,53 @@
+
+# ── Rust ──
+target/
+**/*.rs.bk
+
+# ── Python -- 
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.snakemake/
+
+# ── data -- 
+/model/
+model
+data
+/data/
+data_failure
+/data_failure/
+*.safetensors
+*.gguf
+
+
+# ── 
+*.zip
+*.vcf.gz
+*.fastq
+*.fastq.gz
+*.bam
+*.cram
+
+# ── mac ──
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.vscode/
+.idea/
+*.swp
+*.swo
+
+*.txt 
+
+# ── 
+output
+output/
+/info/
+info
+

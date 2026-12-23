@@ -1,0 +1,95 @@
+# pipeline_dna.toml — DNA 스크리닝 파이프라인 설정 
+#
+# 자신의 데이터를 태극엔진에 연결하기 위한 설정.
+# 실행: ./run_dna.sh (config/pipeline_dna.toml을 읽어 전 파이프라인 구동)
+#
+# 규칙 (config/README.md 갱신 규칙):
+#   - [weights] 섹션: 파일이 존재하면 엔진이 읽고, 없으면 엔진 내부 기본값 사용
+
+# ── 외부 입력 데이터 (user define) ──────────────────────────────
+[input]
+# 참조 유전체 FASTA (GRCh38 권장) — 서열 윈도우 추출의 참조 서열 
+fasta = ""  #비어 있으면 샘플 자동 생성 "data/input/sample_hg38.fa"
+# 대상 VCF.bgz (bgzip 압축 VCF) — 분석 대상 변이 목록 (gnomAD 전체 스캔이면 gnomAD 파일, 개인 유전체면 개인 VCF) 
+vcf = ""   #비어 있으면 샘플 자동 생성 "data/input/sample.vcf.bgz"
+
+# ── 사전 준비 데이터 (dna_poc) — 학습·전수 스코어링 입력 ─────────
+[data]
+# 보존도 트랙 bigWig 2종  
+phylop = "data/tracks/hg38.phyloP100way.bw"
+phastcons = "data/tracks/hg38.phastCons100way.bw"
+# [A] 학습재료 입력 — ClinVar 소스
+clinvar_summary = "data/dna_poc/variant_summary.txt.bgz"
+grch38_fa = "data/dna_poc/Homo_sapiens.GRCh38.dna.primary_assembly.fa.bgz"
+# 학습재료 — [A] 출력·[B] 입력 (34만 서열 윈도우)
+clinvar_windows = "data/dna_poc/clinvar_snv_windows_full.jsonl"
+# [확보] gnomAD genomes 원본 VCF 저장소 — 데이터 부재 시 확보 스크립트 사용자 수동 실행
+gnomad_genomes = "data/gnomad_genomes"
+# 확보 스크립트 — [확보] 게이트가 부재 알림 시 이 스크립트 실행 안내
+fetch_script = "info/script_helper/s0_gnomad24_fetch.py"
+# [스코어링] full 모드 입력 — 참조 유전체 평문·gnomAD 파싱 hits
+ref_fa_plain = "data/dna_poc/hg38_plain.fa"
+gnomad_hits = "data/dna_poc/gnomad_hits_all.jsonl"
+# [B] 스캔풀 탐색 입력 — gnomAD chr1 서브셋 
+gnomad_hits_tmp = "data/dna_poc/gnomad_hits_tmp.jsonl"
+
+# ── 내부 데이터: 파이프라인이 생성,갱신 ────────────────
+[output]
+# 파싱된 hits (PASS·AF 필터 통과 변이 JSONL)
+hits = "output/dna_run/hits.jsonl"
+# 서열 윈도우 피처 풀 (i8 382d → 72슬롯 인코딩 결과)
+pool = "output/dna_run/pool.npy"
+# 최종 스코어링 결과 (좌표·스코어·4d 플래그)
+scores = "output/dna_run/scores.jsonl"
+# 상위 1% 선별 목록 (상위 검증 대상, 습식) 
+top1pct = "output/dna_run/top1pct.bed"
+
+# ── 스캔 조건 ────────────────────────────────────────────────
+[scan]
+# 변이 필터: gnomAD 최소 등가알렐 빈도 (이 이상은 공통 변이로 제외)
+min_af = 0.01
+# 서열 윈도우 크기 (변이 중심 ±halflength)
+halflength = 50
+# 스코어링 스레드 수 (0 = 전 코어)
+threads = 0
+
+# ── 태극 가중치 (존재하면 로드, 없으면 엔진 내부 기본값) ─────────────────
+[weights]
+# on/off 채널 — 릿지 계수 382d
+on_off = "config/weights/on_off.npy"
+# dna 채널 — GBM gain importance 382d
+dna = "config/weights/dna_gain.npy"
+# 4d 플래그 보정 계수 — 4개 float (d1선행·d2희소성·d3전환·d4위치)
+flag4 = "config/weights/flag4.json"
+# 4d 정규화 경계 (meta)
+flag4_meta = "config/weights/flag4_meta.json"
+
+# ── 리포트 ──────────────────────────────────────────────────
+[report]
+# 습식 검증 예산 (상위 몇 %를 선별할 것인가)
+top_pct = 1.0
+# 근거 출력: 72슬롯 기여 분해 포함 여부 (감사용)
+explain = true
+
+
+# ══ 참고: 외부 불변 vs 내부 생성 데이터 구분 ═══════════════════
+#
+# 【외부 불변】 — 다운로드한 원본·파이프라인이 만들지 않음 (실수로 지우면 재다운로드)
+#   data/dna_poc/variant_summary.txt.bgz               ClinVar 원본 (492MB)
+#   data/dna_poc/Homo_sapiens.GRCh38...fa.bgz          Ensembl 참조 유전체 (압축)
+#   data/dna_poc/hg38_plain.fa                         참조 유전체 평문 (full 스코어링 참조)
+#   data/gnomad_genomes/*.vcf.bgz                      gnomAD v4.1 원본 (524GB)
+#   data/tracks/hg38.phyloP100way.bw                   UCSC 보존도 트랙 (9.9GB·[B] 소비)
+#   data/tracks/hg38.phastCons100way.bw                UCSC 보존도 트랙 (5.9GB·[B] 소비)
+#
+# 【내부 생성】 — 알고리즘이 만드는 중간·최종 데이터 (삭제하면 게이트가 재생성)
+#   data/dna_poc/clinvar_snv_windows_full.jsonl        [A] 학습재료 (113MB·34만 서열 윈도우) — s0_clinvar_windows
+#   data/dna_poc/gnomad_hits_all.jsonl                 [확보] 파싱 hits (13.03M) — s0_gnomad24_fetch
+#       [A]·[확보] 게이트 재생성 config/weights/{on_off·dna_gain·flag4·flag4_meta}  
+#		[B] 가중치 — s0_dna_tuned_scoring (dna 채널은 gain 교체·엔진 내장 폴백)
+#   output/dna_smoke/p31·p61*                          [B] 학습본 — config/weights로 복사되는 소스
+#   output/dna_fullscan/{hits_chr·windows_chr·scores_chr·pool_}_{1..22,X,Y}
+#       + fullscan_report.json                         [스코어링] 중간 산출 — 매 full 실행 재생성
+#   output/dna_run/{scores.jsonl·top1pct.bed}          [스코어링] 최종 산출 — 파이프라인의 유일한 결과물
+#   /tmp/taegeuk-dna-smoke/                            smoke 임시 
+

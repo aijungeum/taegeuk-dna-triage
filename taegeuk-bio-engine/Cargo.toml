@@ -1,0 +1,7 @@
+[workspace]
+members = ["core"]
+resolver = "3"
+edition = "2024"
+
+[profile.release]
+opt-level = 3
