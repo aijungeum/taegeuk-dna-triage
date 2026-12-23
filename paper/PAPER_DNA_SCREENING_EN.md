@@ -235,9 +235,9 @@ One-time initial build cost: training dataset generation 607s (95% spent on gree
 
 > **Companion Paper Note**: Theoretical foundations (helical phase-arm structure),
 > unsupervised discovery methodology, and detailed use-case scenarios for this section
-> are developed in the companion manuscript (PAPER_DNA_SCREENING_KO07: Unsupervised
-> Genomic Anomaly Detection via 4D Phase-Arm Compression). This section summarizes
-> core empirical benchmarks only.
+> are developed in our companion manuscript in preparation: *"Unsupervised Genomic
+> Anomaly Detection via 4D Phase-Arm Compression"*. This section summarizes core
+> empirical benchmarks only.
 
 Standard scorers measure similarity to known training labels, so they lack evidence
 for previously unreported variant classes. Taegeuk's 4d flags (a 4-axis compression
